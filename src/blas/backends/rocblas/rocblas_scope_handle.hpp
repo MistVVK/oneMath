@@ -2,7 +2,8 @@
 *  Copyright 2020-2022 Intel Corporation
 *  Copyright (C) Codeplay Software Limited
 *  Modified 2026 by MistVVK and the XeStrata contributors: the device made current with hipSetDevice and
-*  the handles kept per device, in place of HIP's deprecated context API.
+*  the handles kept per device, in place of HIP's deprecated context API; the stream captured into the
+*  native graph of a SYCL graph being recorded (begin/end_recording_if_graph).
 *  Licensed under the Apache License, Version 2.0 (the "License");
 *  you may not use this file except in compliance with the License.
 *  You may obtain a copy of the License at
@@ -71,6 +72,11 @@ public:
     ~RocblasScopedContextHandler() noexcept(false);
 
     rocblas_handle get_handle(const sycl::queue& queue);
+
+    // While a SYCL graph is recorded, the native command's stream captured into the graph's HIP graph, so the work
+    // replays with it (else it would run once, at the recording, and not at the replays)
+    void begin_recording_if_graph();
+    void end_recording_if_graph();
 
     // This is a work-around function for reinterpret_casting the memory. This
     // will be fixed when SYCL-2020 has been implemented for Pi backend.

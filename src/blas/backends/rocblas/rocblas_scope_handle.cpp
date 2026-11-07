@@ -2,7 +2,8 @@
 *  Copyright 2020-2022 Intel Corporation
 *  Copyright (C) Codeplay Software Limited
 *  Modified 2026 by MistVVK and the XeStrata contributors: the device made current with hipSetDevice and
-*  the handles kept per device, in place of HIP's deprecated context API.
+*  the handles kept per device, in place of HIP's deprecated context API; the stream captured into the
+*  native graph of a SYCL graph being recorded (begin/end_recording_if_graph).
 *  Licensed under the Apache License, Version 2.0 (the "License");
 *  you may not use this file except in compliance with the License.
 *  You may obtain a copy of the License at
@@ -144,6 +145,40 @@ hipStream_t RocblasScopedContextHandler::get_stream(const sycl::queue& queue) {
 }
 sycl::context RocblasScopedContextHandler::get_context(const sycl::queue& queue) {
     return queue.get_context();
+}
+
+void RocblasScopedContextHandler::begin_recording_if_graph() {
+// interop_handle graph methods only available from extension version 2
+#if SYCL_EXT_ONEAPI_ENQUEUE_NATIVE_COMMAND >= 2
+    if (!interop_h.ext_codeplay_has_graph()) {
+        return;
+    }
+#if HIP_VERSION >= 60200000
+    // HIP 6.2's hipStreamBeginCaptureToGraph captures the stream into the native graph itself
+    auto graph = interop_h.ext_codeplay_get_native_graph<sycl::backend::ext_oneapi_hip>();
+    hipStream_t streamId = interop_h.get_native_queue<sycl::backend::ext_oneapi_hip>();
+    hipError_t err;
+    HIP_ERROR_FUNC(hipStreamBeginCaptureToGraph, err, streamId, graph, nullptr, nullptr, 0,
+                   hipStreamCaptureModeGlobal);
+#else
+    throw std::runtime_error("rocBLAS: recording into a SYCL graph needs HIP 6.2");
+#endif // HIP_VERSION
+#endif // SYCL_EXT_ONEAPI_ENQUEUE_NATIVE_COMMAND >= 2
+}
+
+void RocblasScopedContextHandler::end_recording_if_graph() {
+// interop_handle graph methods only available from extension version 2
+#if SYCL_EXT_ONEAPI_ENQUEUE_NATIVE_COMMAND >= 2
+    if (!interop_h.ext_codeplay_has_graph()) {
+        return;
+    }
+#if HIP_VERSION >= 60200000
+    auto graph = interop_h.ext_codeplay_get_native_graph<sycl::backend::ext_oneapi_hip>();
+    hipStream_t streamId = interop_h.get_native_queue<sycl::backend::ext_oneapi_hip>();
+    hipError_t err;
+    HIP_ERROR_FUNC(hipStreamEndCapture, err, streamId, &graph);
+#endif // HIP_VERSION
+#endif // SYCL_EXT_ONEAPI_ENQUEUE_NATIVE_COMMAND >= 2
 }
 
 } // namespace rocblas
