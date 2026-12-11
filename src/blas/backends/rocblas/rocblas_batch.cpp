@@ -290,6 +290,8 @@ GEMM_STRIDED_BATCH_LAUNCHER(std::complex<float>, std::complex<float>, std::compl
 GEMM_STRIDED_BATCH_LAUNCHER(std::complex<double>, std::complex<double>, std::complex<double>,
                             std::complex<double>)
 GEMM_STRIDED_BATCH_LAUNCHER(sycl::half, sycl::half, float, float)
+GEMM_STRIDED_BATCH_LAUNCHER(bfloat16, bfloat16, float, float)
+GEMM_STRIDED_BATCH_LAUNCHER(bfloat16, bfloat16, bfloat16, float)
 
 #undef GEMM_STRIDED_BATCH_LAUNCHER
 
@@ -911,6 +913,8 @@ GEMM_STRIDED_BATCH_LAUNCHER_USM(std::complex<float>, std::complex<float>, std::c
 GEMM_STRIDED_BATCH_LAUNCHER_USM(std::complex<double>, std::complex<double>, std::complex<double>,
                                 std::complex<double>)
 GEMM_STRIDED_BATCH_LAUNCHER_USM(sycl::half, sycl::half, float, float)
+GEMM_STRIDED_BATCH_LAUNCHER_USM(bfloat16, bfloat16, float, float)
+GEMM_STRIDED_BATCH_LAUNCHER_USM(bfloat16, bfloat16, bfloat16, float)
 
 #undef GEMM_STRIDED_BATCH_LAUNCHER_USM
 
@@ -1027,6 +1031,8 @@ GEMM_BATCH_LAUNCHER_USM(std::complex<float>, std::complex<float>, std::complex<f
 GEMM_BATCH_LAUNCHER_USM(std::complex<double>, std::complex<double>, std::complex<double>,
                         std::complex<double>)
 GEMM_BATCH_LAUNCHER_USM(sycl::half, sycl::half, float, float)
+GEMM_BATCH_LAUNCHER_USM(bfloat16, bfloat16, float, float)
+GEMM_BATCH_LAUNCHER_USM(bfloat16, bfloat16, bfloat16, float)
 
 #undef GEMM_BATCH_LAUNCHER_USM
 
@@ -1604,6 +1610,8 @@ GEMM_STRIDED_BATCH_LAUNCHER(std::complex<double>, std::complex<double>, std::com
                             std::complex<double>)
 GEMM_STRIDED_BATCH_LAUNCHER(sycl::half, sycl::half, sycl::half, sycl::half)
 GEMM_STRIDED_BATCH_LAUNCHER(sycl::half, sycl::half, float, float)
+GEMM_STRIDED_BATCH_LAUNCHER(bfloat16, bfloat16, float, float)
+GEMM_STRIDED_BATCH_LAUNCHER(bfloat16, bfloat16, bfloat16, float)
 
 #undef GEMM_STRIDED_BATCH_LAUNCHER
 
@@ -2124,6 +2132,8 @@ GEMM_STRIDED_BATCH_LAUNCHER_USM(std::complex<double>, std::complex<double>, std:
                                 std::complex<double>)
 GEMM_STRIDED_BATCH_LAUNCHER_USM(sycl::half, sycl::half, sycl::half, sycl::half)
 GEMM_STRIDED_BATCH_LAUNCHER_USM(sycl::half, sycl::half, float, float)
+GEMM_STRIDED_BATCH_LAUNCHER_USM(bfloat16, bfloat16, float, float)
+GEMM_STRIDED_BATCH_LAUNCHER_USM(bfloat16, bfloat16, bfloat16, float)
 
 #undef GEMM_STRIDED_BATCH_LAUNCHER_USM
 
@@ -2185,6 +2195,8 @@ GEMM_BATCH_LAUNCHER_USM(std::complex<double>, std::complex<double>, std::complex
                         std::complex<double>)
 GEMM_BATCH_LAUNCHER_USM(sycl::half, sycl::half, sycl::half, sycl::half)
 GEMM_BATCH_LAUNCHER_USM(sycl::half, sycl::half, float, float)
+GEMM_BATCH_LAUNCHER_USM(bfloat16, bfloat16, float, float)
+GEMM_BATCH_LAUNCHER_USM(bfloat16, bfloat16, bfloat16, float)
 
 #undef GEMM_BATCH_LAUNCHER_USM
 

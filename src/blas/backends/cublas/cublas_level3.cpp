@@ -1,7 +1,5 @@
 /***************************************************************************
 *  Copyright (C) Codeplay Software Limited
-*  Modified 2026 by MistVVK and the XeStrata contributors: GEMM with BF16 inputs
-*  through cublasGemmEx.
 *  Licensed under the Apache License, Version 2.0 (the "License");
 *  you may not use this file except in compliance with the License.
 *  You may obtain a copy of the License at
@@ -122,15 +120,17 @@ inline void gemm_ex(DATATYPE_A DT_A, DATATYPE_B DT_B, DATATYPE_C DT_C, sycl::que
 
 GEMM_EX_LAUNCHER(sycl::half, sycl::half, float, CUDA_R_16F, CUDA_R_16F, CUDA_R_32F)
 GEMM_EX_LAUNCHER(sycl::half, sycl::half, sycl::half, CUDA_R_16F, CUDA_R_16F, CUDA_R_16F)
-
-#undef GEMM_EX_LAUNCHER
-
+#if CUDA_VERSION >= 11000
+GEMM_EX_LAUNCHER(bfloat16, bfloat16, float, CUDA_R_16BF, CUDA_R_16BF, CUDA_R_32F)
+#else
 void gemm(sycl::queue& queue, transpose transa, transpose transb, int64_t m, int64_t n, int64_t k,
           float alpha, sycl::buffer<bfloat16, 1>& a, int64_t lda, sycl::buffer<bfloat16, 1>& b,
           int64_t ldb, float beta, sycl::buffer<float, 1>& c, int64_t ldc) {
-    gemm_ex(CUDA_R_16BF, CUDA_R_16BF, CUDA_R_32F, queue, transa, transb, m, n, k, alpha, a, lda, b,
-            ldb, beta, c, ldc);
+    throw unimplemented("blas", "gemm", "for bfloat16 with CUDA before 11.0");
 }
+#endif
+
+#undef GEMM_EX_LAUNCHER
 
 template <typename Func, typename T>
 inline void symm(const char* func_name, Func func, sycl::queue& queue, side left_right,
@@ -530,16 +530,18 @@ inline sycl::event gemm_ex_usm(DATATYPE_A DT_A, DATATYPE_B DT_B, DATATYPE_C DT_C
 
 GEMM_EX_LAUNCHER_USM(sycl::half, sycl::half, float, CUDA_R_16F, CUDA_R_16F, CUDA_R_32F)
 GEMM_EX_LAUNCHER_USM(sycl::half, sycl::half, sycl::half, CUDA_R_16F, CUDA_R_16F, CUDA_R_16F)
-
-#undef GEMM_EX_LAUNCHER_USM
-
+#if CUDA_VERSION >= 11000
+GEMM_EX_LAUNCHER_USM(bfloat16, bfloat16, float, CUDA_R_16BF, CUDA_R_16BF, CUDA_R_32F)
+#else
 sycl::event gemm(sycl::queue& queue, transpose transa, transpose transb, int64_t m, int64_t n,
                  int64_t k, float alpha, const bfloat16* a, int64_t lda, const bfloat16* b,
                  int64_t ldb, float beta, float* c, int64_t ldc,
                  const std::vector<sycl::event>& dependencies) {
-    return gemm_ex_usm(CUDA_R_16BF, CUDA_R_16BF, CUDA_R_32F, queue, transa, transb, m, n, k, alpha,
-                       a, lda, b, ldb, beta, c, ldc, dependencies);
+    throw unimplemented("blas", "gemm", "for bfloat16 with CUDA before 11.0");
 }
+#endif
+
+#undef GEMM_EX_LAUNCHER_USM
 
 template <typename Func, typename T>
 inline sycl::event symm(const char* func_name, Func func, sycl::queue& queue, side left_right,
